@@ -54,7 +54,10 @@ def upload_to_solr(user, password, url, zip_file):
     if response.status_code == 200:
         print("Configset uploaded successfully!")
     else:
-        print(f"Failed to upload configset: {response.status_code} - {response.text}")
+        raise requests.HTTPError(
+            f"Failed to upload configset: {response.status_code} - {response.text}",
+            response=response,
+        )
 
 def main():
     # Parse command-line arguments

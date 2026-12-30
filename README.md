@@ -1,6 +1,6 @@
 # metsis-solr-configset
 
-![Create SolR core](https://img.shields.io/github/actions/workflow/status/metno/metsis-solr-configset/solr.yml?branch=master&label=solrcore)
+![SolrCloud compatibility](https://img.shields.io/github/actions/workflow/status/metno/metsis-solr-configset/solr.yml?branch=master&label=solrcloud)
 ![Xml-lint](https://img.shields.io/github/actions/workflow/status/metno/metsis-solr-configset/xmllint.yml?branch=master&label=xmllint)
 
 This repository contains Solr configset and solr schema for indexing MMD files. Atomic updates are supported.
@@ -42,3 +42,12 @@ This script uploads this schema configset to a given Solr cloud.
 Example: `./upload_config.py --user solr --url http://solr:8983 --config-name adc-4.1.0`
 
 Omit `--user` for an unauthenticated upload. When `--user` is provided, the script prompts for the password.
+
+## Compatibility testing
+
+CI tests Solr 9 and 10 in single-node SolrCloud mode with embedded ZooKeeper.
+It uploads `conf/` using `upload_config.py`, creates a collection from the
+uploaded configset, and tests indexing, atomic updates, and language detection.
+The uploader requires the Python `requests` package and exits with an error if
+Solr rejects the upload. Unauthenticated uploads are untrusted; features such
+as XSLT transforms require an authenticated upload on Solr 9.
