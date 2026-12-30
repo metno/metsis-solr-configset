@@ -701,7 +701,7 @@
     -->
 
   <updateRequestProcessorChain name="langid">
-    <processor class="org.apache.solr.update.processor.TikaLanguageIdentifierUpdateProcessorFactory">
+    <processor class="org.apache.solr.update.processor.LangDetectLanguageIdentifierUpdateProcessorFactory">
       <str name="langid.fl">abstract,title</str>
       <str name="langid.langField">language_s</str>
       <str name="langid.fallback">en</str>
@@ -830,7 +830,7 @@
     <str name="fieldRegex">text_suggester</str>
   </updateProcessor>
 
-  <updateProcessor class="org.apache.solr.update.processor.TikaLanguageIdentifierUpdateProcessorFactory" name="lang">
+  <updateProcessor class="org.apache.solr.update.processor.LangDetectLanguageIdentifierUpdateProcessorFactory" name="lang">
     <str name="langid.fl">mmd_abstract,mmd_title</str>
     <str name="langid.langField">ss_language</str>
     <str name="langid.fallback">en</str>

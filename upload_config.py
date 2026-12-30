@@ -40,8 +40,8 @@ def upload_to_solr(user, password, url, zip_file):
     """
     Upload a ZIP file to Solr Cloud using the API.
 
-    :param user: Solr username.
-    :param password: Solr password.
+    :param user: Solr username, or None for an unauthenticated upload.
+    :param password: Solr password, or None for an unauthenticated upload.
     :param url: Solr API URL for uploading the config.
     :param zip_file: A file-like object containing the ZIP file data.
     """
@@ -49,7 +49,8 @@ def upload_to_solr(user, password, url, zip_file):
     print(f"Uploading configset to {url}...")
 
     # Perform the PUT request with the in-memory ZIP file
-    response = requests.put(url, headers=headers, data=zip_file, auth=(user, password), verify=True)
+    auth = (user, password) if user is not None else None
+    response = requests.put(url, headers=headers, data=zip_file, auth=auth, verify=True)
     if response.status_code == 200:
         print("Configset uploaded successfully!")
     else:
@@ -58,15 +59,15 @@ def upload_to_solr(user, password, url, zip_file):
 def main():
     # Parse command-line arguments
     parser = argparse.ArgumentParser(description="Compress and upload a Solr configset to Solr Cloud.")
-    parser.add_argument('--user', required=True, help="Solr username")
+    parser.add_argument('--user', help="Solr username (omit for unauthenticated uploads)")
     parser.add_argument('--url', required=True, help="Solr cloud base URL (e.g., http://localhost:8983)")
     parser.add_argument('--config-name', required=True, help="Name of the configset")
     parser.add_argument('--source-dir', default='conf', help="Path to the directory to compress (default: 'conf')")
     args = parser.parse_args()
 
 
-    # Prompt for the password securely
-    password = getpass.getpass(prompt="Enter Solr password: ")
+    # Prompt for the password only when authentication is requested
+    password = getpass.getpass(prompt="Enter Solr password: ") if args.user is not None else None
 
     # Create the ZIP file in memory
     print(f"Creating ZIP archive for configset '{args.config_name}' from directory '{args.source_dir}'...")

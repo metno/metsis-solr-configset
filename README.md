@@ -9,6 +9,13 @@ This repo should always be compatible with the latest [release](https://github.c
 
 Tagging releases from this repository should follow the versioning from the MMD repository.
 
+The deprecated `geospatial_bounds` field has been removed. Index and query spatial
+data using `geospatial_bounds3d` instead; update older clients and reindex records
+that have not yet been indexed into the replacement field.
+
+The optional language-identification processors use LangDetect instead of the
+Tika implementation removed in Solr 10. Detection results may differ.
+
 ## Releases
 
 ### Latest release
@@ -27,9 +34,11 @@ This script uploads this schema configset to a given Solr cloud.
 
 |Argument       |Description                                               | Required|
 |:--------------|----------------------------------------------------------|--------:|
-| --user        | The Solr username for authentication.                    | Yes     |
+| --user        | The Solr username for authentication.                    | No      |
 | --url         | The Solr Cloud base url (e.g., <<http://solr:8983>).     |  Yes    |
 | --config-name | The name of the configset to be upladed (e.g. adc-4.1.0).|  Yes    |
 | --source-dir  | Path to the directory to compress (default: 'conf')      | No      |
 
 Example: `./upload_config.py --user solr --url http://solr:8983 --config-name adc-4.1.0`
+
+Omit `--user` for an unauthenticated upload. When `--user` is provided, the script prompts for the password.

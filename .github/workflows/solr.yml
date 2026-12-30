@@ -9,6 +9,9 @@ on:
 jobs:
   test-solr-schema:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        solr: ['9', '10']
 
     steps:
     - name: Checkout code
@@ -18,7 +21,7 @@ jobs:
       run: sudo apt-get update && sudo apt-get install -y jq
 
     - name: Build Docker image
-      run: docker build -t my_solr_image .
+      run: docker build --build-arg SOLR_VERSION=${{ matrix.solr }} -t my_solr_image .
 
     - name: Run Docker container
       run: docker run -d -p 8983:8983 -v ./:/var/solr/data/configsets/adc --name adc my_solr_image
@@ -32,3 +35,14 @@ jobs:
       run: |
         chmod +x tests/test_atomic_update.sh
         ./tests/test_atomic_update.sh
+
+    - name: Test language detection
+      run: |
+        curl -fsS -H 'Content-Type: application/json' \
+          --data '[{"id":"lang-test","title":"Scientific observations of the climate and environment in the Arctic region","abstract":"This dataset contains observations of sea ice thickness and temperature measurements collected during winter."}]' \
+          'http://localhost:8983/solr/adc/update?update.chain=langid&langid.langField=dataset_language&commit=true'
+        curl -fsS -G 'http://localhost:8983/solr/adc/select' \
+          --data-urlencode 'q=id:lang-test' \
+          --data-urlencode 'fl=dataset_language' \
+          --data-urlencode 'wt=json' |
+          jq -e '.response.numFound == 1 and .response.docs[0].dataset_language == "en"'

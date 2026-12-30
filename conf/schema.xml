@@ -23,13 +23,7 @@
   <!-- Store the boundingbox created from the mmd geographical_extent elements -->
   <field name="bbox" type="bbox" indexed="true" stored="true" multiValued="false"/>
 
-  <!-- Store more complex shapes and points extracted from ACDD geospatial_bounds.
-    If ACDD geospatial_bounds was not provided or invalid. The A polygon of the bbox
-    are stored here. -->
-
-  <!-- DEPRECATED: This field with the JTS context are no longer used. geospatial_bounds3d are used instead. -->
-  <field name="geospatial_bounds" type="location_rpt_jts" indexed="true" stored="true" multiValued="false" />
-  <!-- This is the default geospatial_bounds field used in 4.x -->
+  <!-- Store spatial shapes or the bounding box for search. -->
   <field name="geospatial_bounds3d" type="geometry_rpt_geo3d" indexed="true" stored="true" multiValued="false" />
   <!-- Store the center of the geometry for proximity searches-->
   <field name="center" type="location" indexed="true" stored="true"/>
@@ -679,7 +673,6 @@
       For more information about this and other Spatial fields new to Solr 4, see:
       http://wiki.apache.org/solr/SolrAdaptersForLuceneSpatial4
     -->
-  <fieldType name="location_rpt_jts" class="solr.SpatialRecursivePrefixTreeFieldType" geo="true" distErrPct="0.15" maxDistErr="0.05" distanceUnits="kilometers" autoIndex="true" validationRule="repairBuffer0" spatialContextFactory="JTS" datelineRule="ccwRect" normWrapLongitude="true"/>
   <fieldType name="geometry_rpt_geo3d" class="solr.SpatialRecursivePrefixTreeFieldType" geo="true" distErrPct="0.15" maxDistErr="0.05" spatialContextFactory="Geo3D" prefixTree="s2" planetModel="WGS84" normWrapLongitude="true"/>
 
   <!-- Spatial rectangle (bounding box) field. It supports most spatial predicates, and has
