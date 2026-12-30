@@ -5,6 +5,9 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
+  schedule:
+    - cron: '41 2 * * *'
 
 jobs:
   test-solr-schema:
@@ -83,6 +86,34 @@ jobs:
           jq -e '.responseHeader.status == 0'
         curl -fsS 'http://localhost:8983/solr/admin/collections?action=CLUSTERSTATUS&collection=adc&wt=json' |
           jq -e '.cluster.collections.adc.configName == "adc-ci"'
+
+    - name: Checkout indexer master
+      uses: actions/checkout@v6
+      with:
+        repository: metno/solr-indexer
+        ref: master
+        path: indexer
+
+    - name: Checkout MMD vocabulary
+      uses: actions/checkout@v6
+      with:
+        repository: metno/mmd
+        ref: 068ae90ec33efc2d175a7e624e7cac3cee0fdcfc
+        path: mmd
+
+    - name: Install indexer
+      run: python -m pip install './indexer[rdflib]'
+
+    - name: Report revisions
+      run: |
+        git rev-parse HEAD
+        git -C indexer rev-parse HEAD
+        git -C mmd rev-parse HEAD
+
+    - name: Index and query MMD fixtures
+      run: |
+        python indexer/tests/solr_compatibility.py --solr-url http://localhost:8983/solr \
+          --collection adc --vocabulary mmd/thesauri/mmd-vocabulary.ttl --allow-delete
 
     - name: Test atomic update flow
       run: bash tests/test_atomic_update.sh
