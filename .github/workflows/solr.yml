@@ -62,7 +62,14 @@ jobs:
         fi
 
     - name: Upload configset
-      run: python upload_config.py --url http://localhost:8983 --config-name adc-ci
+      env:
+        SOLR_MAJOR: ${{ matrix.solr }}
+      run: |
+        args=()
+        if [[ "$SOLR_MAJOR" == "10" ]]; then
+          args+=(--lucene-match-version 10.4)
+        fi
+        python upload_config.py --url http://localhost:8983 --config-name adc-ci "${args[@]}"
 
     - name: Create SolrCloud collection
       run: |
