@@ -26,6 +26,7 @@ Tika implementation removed in Solr 10. Detection results may differ.
 
 ### Previous releases
 
+- v4.0.0 - 2026-06-22 - For Solr 9, MMD v4.0
 - v3.5.3-solr9 - 2025-08-28 - For Solr 9.10 MMD v3.4
 - v3.4-solr9 - 2023-02-10 - For Solr 9.1 MMD v3.4
 - v3.4-solr8 - 2023-02-10 - For Solr 8.11 MMD v3.4
@@ -49,11 +50,10 @@ Omit `--user` for an unauthenticated upload. When `--user` is provided, the scri
 
 CI tests Solr 9 and 10 in single-node SolrCloud mode with embedded ZooKeeper.
 Both matrix jobs run independently, and each reports its exact Solr version in
-the job log and summary. Badges show results for `master`, not pull requests,
-and may be delayed by caching; use the pull request checks for live results.
+the job. 
 It uploads `conf/` using `upload_config.py`, creates a collection from the
 uploaded configset, and tests indexing, atomic updates, and language detection.
+
 The separate Python workflow runs pytest for the uploader and vocabulary scripts.
 The uploader requires the Python `requests` package and exits with an error if
-Solr rejects the upload. Unauthenticated uploads are untrusted; features such
-as XSLT transforms require an authenticated upload on Solr 9.
+Solr rejects the upload. 
