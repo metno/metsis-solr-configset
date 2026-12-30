@@ -5,6 +5,8 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
+import requests
+
 import upload_config
 
 
@@ -42,6 +44,13 @@ class UploadConfigTests(unittest.TestCase):
                 self.assertEqual(put.call_args.kwargs["auth"], expected_auth)
                 with zipfile.ZipFile(put.call_args.kwargs["data"]) as archive:
                     self.assertEqual(archive.read("schema.xml"), b"<schema/>")
+
+    def test_failed_upload_raises(self) -> None:
+        with patch("upload_config.requests.put") as put:
+            put.return_value.status_code = 400
+            put.return_value.text = "Invalid configset"
+            with self.assertRaisesRegex(requests.HTTPError, "400 - Invalid configset"):
+                upload_config.upload_to_solr(None, None, "http://localhost:8983/api/configsets/test", b"zip")
 
 
 if __name__ == "__main__":
