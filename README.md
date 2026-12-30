@@ -1,6 +1,8 @@
 # metsis-solr-configset
 
-![SolrCloud compatibility](https://img.shields.io/github/actions/workflow/status/metno/metsis-solr-configset/solr.yml?branch=master&label=solrcloud)
+![Solr 9](https://img.shields.io/github/check-runs/metno/metsis-solr-configset/master?nameFilter=test-solr-schema%20%289%29&label=Solr%209)
+![Solr 10](https://img.shields.io/github/check-runs/metno/metsis-solr-configset/master?nameFilter=test-solr-schema%20%2810%29&label=Solr%2010)
+![Python tests](https://img.shields.io/github/actions/workflow/status/metno/metsis-solr-configset/python-tests.yml?branch=master&label=pytest)
 ![Xml-lint](https://img.shields.io/github/actions/workflow/status/metno/metsis-solr-configset/xmllint.yml?branch=master&label=xmllint)
 
 This repository contains Solr configset and solr schema for indexing MMD files. Atomic updates are supported.
@@ -46,8 +48,11 @@ Omit `--user` for an unauthenticated upload. When `--user` is provided, the scri
 ## Compatibility testing
 
 CI tests Solr 9 and 10 in single-node SolrCloud mode with embedded ZooKeeper.
+Both matrix jobs run independently, and each reports its exact Solr version in
+the job log and summary. The badges show the individual checks on `master`.
 It uploads `conf/` using `upload_config.py`, creates a collection from the
 uploaded configset, and tests indexing, atomic updates, and language detection.
+The separate Python workflow runs pytest for the uploader and vocabulary scripts.
 The uploader requires the Python `requests` package and exits with an error if
 Solr rejects the upload. Unauthenticated uploads are untrusted; features such
 as XSLT transforms require an authenticated upload on Solr 9.

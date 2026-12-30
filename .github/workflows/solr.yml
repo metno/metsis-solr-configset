@@ -29,9 +29,6 @@ jobs:
     - name: Install Python dependencies
       run: python -m pip install requests
 
-    - name: Test configset uploader
-      run: python -m unittest discover -s tests -p test_upload_config.py
-
     - name: Build Docker image
       run: docker build --build-arg SOLR_VERSION=${{ matrix.solr }} -t my_solr_image .
 
@@ -50,6 +47,19 @@ jobs:
         done
         echo "SolrCloud did not become ready" >&2
         exit 1
+
+    - name: Report Solr version
+      env:
+        EXPECTED_MAJOR: ${{ matrix.solr }}
+      run: |
+        version=$(curl -fsS 'http://localhost:8983/solr/admin/info/system?wt=json' |
+          jq -er '.lucene["solr-spec-version"] | select(type == "string" and length > 0)')
+        echo "Running Solr ${version}"
+        echo "### Solr ${version}" >> "$GITHUB_STEP_SUMMARY"
+        if [[ "${version%%.*}" != "$EXPECTED_MAJOR" ]]; then
+          echo "Expected Solr ${EXPECTED_MAJOR}, got ${version}" >&2
+          exit 1
+        fi
 
     - name: Upload configset
       run: python upload_config.py --url http://localhost:8983 --config-name adc-ci
